@@ -601,6 +601,11 @@ a{text-underline-offset:4px}
 details.acc > summary:hover{border-radius:var(--radius)}
 details.acc[open] > summary{border-radius:var(--radius) var(--radius) 0 0}
 footer{background:transparent}
+.prog-strip{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:6px 22px;margin-top:22px;padding:16px 22px}
+.prog-strip h2{margin:0;font-size:18px}
+.prog-strip .big-num{font-size:40px;line-height:1}
+.prog-strip .store-note{grid-column:1/-1;margin:0;padding:0;border:0}
+@media (max-width:640px){.prog-strip{grid-template-columns:1fr auto;order:3}.prog-strip .ps-bar{grid-column:1/-1}}
 .home-q2{margin-top:30px}
 .dom-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
 .dom-card{display:flex;flex-direction:column;gap:6px;padding:16px 18px;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
@@ -1105,7 +1110,6 @@ const YT_ICO = {"s1": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"current
 function pageHome(){
   const cur = currentYear(), mine = myYear();
   const total = ALL_IDS.length, done = Store.count(ALL_IDS);
-  const nxt = nextInYear(cur);
   const track = D.stages.map((s, k) => {
     const ids = yearIds(s.id), n = Store.count(ids);
     const state = n === ids.length ? 'הושלמה' : n ? 'בתהליך' : 'טרם התחלת';
@@ -1131,21 +1135,11 @@ function pageHome(){
   <div class="outl-strip"><b>מתווי ותפיסת העבודה</b><span class="m">מלווים את כל השנים: מה נכלל בעבודה בכל מסגרת. כדאי להכיר את המתווה של המסגרת שלך כבר בהתחלה.</span>
     <div class="row">${D.outlines.map(o => `<a class="chip" href="#o-${o.id}">${esc(o.label)}</a>`).join('')}<a class="chip" href="#outlines">לכל המתווים</a></div></div>
 
-  <section class="home-grid">
-    <div class="panel nextup">
-      <div class="eyebrow">הבא בתור · ${esc(ST[cur].label)}</div>
-      ${nxt ? `<h2><a href="#i-${nxt.id}">${esc(nxt.title)}</a></h2><div class="by">${byline(nxt)}</div>
-        ${miniTldr(nxt.tldr)}
-        <div class="actions"><a class="btn primary" href="#i-${nxt.id}">לסיכום</a>${nxt.file ? pdfLink(nxt.id, 'פתיחת המקור') : nxt.url ? `<a class="btn" href="${esc(nxt.url)}" target="_blank" rel="noopener">למקור ↗</a>` : ''}${readBtn(nxt.id, true, false)}</div>${skipBar(cur, nxt)}`
-      : `<h2>סיימת את ${esc(ST[cur].label)}</h2><p>כל הפריטים בשנה הזו סומנו כנקראו.</p><div class="actions">${cur !== 's3' ? `<a class="btn primary" href="#${D.stages[D.stages.findIndex(s => s.id === cur) + 1].id}">לשנה הבאה</a>` : `<a class="btn primary" href="#exam">להכנה לבחינה</a>`}</div>`}
-      <div class="actions" style="margin-top:6px"><a href="#${cur}">לכל רשימת הקריאה של ${esc(ST[cur].label)} ←</a></div>
-    </div>
-    <aside class="panel progress-panel" aria-label="ההתקדמות שלי">
-      <h2>ההתקדמות שלי</h2>
-      <div><span class="big-num">${done}</span> <span class="muted">מתוך ${total} פריטים בקיט</span></div>
-      <div style="margin-top:10px">${bar(done, total)}</div>
-      <div class="store-note" id="storeNote">${storeNote()}</div>
-    </aside>
+  <section class="panel progress-panel prog-strip" aria-label="ההתקדמות שלי">
+    <h2>ההתקדמות שלי</h2>
+    <div class="ps-num"><span class="big-num">${done}</span> <span class="muted">מתוך ${total} פריטים</span></div>
+    <div class="ps-bar">${bar(done, total)}</div>
+    <div class="store-note" id="storeNote">${storeNote()}</div>
   </section>
 
 
