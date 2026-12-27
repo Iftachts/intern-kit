@@ -603,6 +603,29 @@ a{text-underline-offset:4px}
 details.acc > summary:hover{border-radius:var(--radius)}
 details.acc[open] > summary{border-radius:var(--radius) var(--radius) 0 0}
 footer{background:transparent}
+
+.pr-badge{margin-inline-start:10px;font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:1px 9px}
+.prac{margin:4px 0 2px;min-width:0}
+.pr-head{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--muted);margin-bottom:10px}
+.pr-head .bar{flex:1;max-width:240px}
+.prac .pr-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.prac .pr-list li.pr-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);margin:0}
+.prac .pr-list li.pr-row::before{display:none}
+.pr-row.done{background:var(--accent-soft);border-color:transparent}
+.pr-row.done .pr-txt{color:var(--muted)}
+.pr-check{width:30px;height:30px;border-radius:50%;border:2px solid var(--line-strong);background:var(--surface);display:grid;place-items:center;cursor:pointer;color:transparent;padding:0;margin-top:1px}
+.pr-check svg{width:16px;height:16px}
+.pr-check:hover{border-color:var(--accent)}
+.pr-check[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.pr-txt{line-height:1.6}
+.pr-note{display:block;width:100%;margin-top:8px;font:inherit;font-size:15px;border:1.5px solid var(--line-strong);border-radius:10px;padding:8px 10px;background:var(--surface);color:var(--ink);resize:vertical}
+.pr-note[hidden]{display:none}
+.pr-tools{display:flex;gap:2px}
+.pr-tool{width:34px;height:34px;border:0;background:transparent;color:var(--muted);border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.pr-tool:hover{background:var(--surface-2);color:var(--accent)}
+.pr-add{display:flex;gap:8px;margin-top:12px}
+@media (max-width:600px){.prac .pr-list li.pr-row{gap:8px;padding:10px}.pr-tool{width:30px;height:30px}}
+.pr-add input{flex:1 1 0;min-width:0;width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line-strong);border-radius:999px;padding:9px 16px;background:var(--surface);color:var(--ink)}
 .themebtn{order:2;width:42px;height:42px;flex:none;border-radius:50%;border:1.5px solid var(--line-strong);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .themebtn:hover{background:var(--surface-2)}
 .themebtn svg{width:20px;height:20px}
@@ -702,13 +725,13 @@ const ORDER = D.items.filter(i => i.placements.length).map(i => i.id);
 
 /* ================= progress store ================= */
 const Store = {
-  KEY: 'kit-progress-v1', rec: {}, mode: 'local', ref: null, timer: null, inflight: false, again: false, subs: [],
+  KEY: 'kit-progress-v1', rec: {}, prac: {}, mode: 'local', ref: null, timer: null, inflight: false, again: false, subs: [],
   isRead(id){ return !!(this.rec[id] && this.rec[id].v); },
   count(ids){ return ids.filter(id => this.isRead(id)).length; },
   on(fn){ this.subs.push(fn); },
   emit(){ this.subs.forEach(fn => { try { fn(); } catch(e){} }); },
-  load(){ try { const raw = localStorage.getItem(this.KEY); if (raw){ const o = JSON.parse(raw); if (o && o.rec && typeof o.rec === 'object') this.rec = o.rec; } } catch(e){} },
-  saveLocal(){ try { localStorage.setItem(this.KEY, JSON.stringify({ rec: this.rec })); } catch(e){} },
+  load(){ try { const raw = localStorage.getItem(this.KEY); if (raw){ const o = JSON.parse(raw); if (o && o.rec && typeof o.rec === 'object') this.rec = o.rec; if (o && o.prac && typeof o.prac === 'object') this.prac = o.prac; } } catch(e){} },
+  saveLocal(){ try { localStorage.setItem(this.KEY, JSON.stringify({ rec: this.rec, prac: this.prac })); } catch(e){} },
   toggle(id){ const v = !this.isRead(id); this.rec[id] = { v, t: Date.now() }; this.saveLocal(); this.schedule(); this.emit(); },
   merge(other){
     let changed = false;
@@ -719,6 +742,17 @@ const Store = {
     }
     return changed;
   },
+  mergePrac(other){
+    let changed = false;
+    for (const [id, r] of Object.entries(other || {})){
+      if (!r || typeof r.t !== 'number' || !IT[id]) continue;
+      const mine = this.prac[id];
+      if (!mine || r.t > mine.t){ this.prac[id] = r; changed = true; }
+    }
+    return changed;
+  },
+  pget(id){ const p = this.prac[id] || {}; return { d: p.d || {}, n: p.n || {}, m: Array.isArray(p.m) ? p.m : [], t: p.t || 0 }; },
+  pset(id, p){ p.t = Date.now(); this.prac[id] = p; this.saveLocal(); this.schedule(); },
   async connect(){
     const c = window.claude;
     if (!c || typeof c.use !== 'function') return;
@@ -729,9 +763,12 @@ const Store = {
       if (!uid) return;
       const ref = db.doc('data/users/' + uid + '/progress');
       const snap = await ref.get();
-      const remote = snap.exists ? ((snap.data() || {}).rec || {}) : {};
-      if (this.merge(remote)) this.saveLocal();
-      const localNewer = Object.entries(this.rec).some(([id, r]) => !remote[id] || remote[id].t < r.t);
+      const data = snap.exists ? (snap.data() || {}) : {};
+      const remote = data.rec || {}, rprac = data.prac || {};
+      const ch1 = this.merge(remote), ch2 = this.mergePrac(rprac);
+      if (ch1 || ch2) this.saveLocal();
+      const localNewer = Object.entries(this.rec).some(([id, r]) => !remote[id] || remote[id].t < r.t)
+        || Object.entries(this.prac).some(([id, r]) => !rprac[id] || rprac[id].t < r.t);
       this.ref = ref; this.mode = 'db'; this.emit();
       if (localNewer) this.schedule(0);
     } catch(e){ this.ref = null; this.mode = 'local'; this.emit(); }
@@ -743,8 +780,8 @@ const Store = {
     this.inflight = true;
     try {
       const snap = await this.ref.get();
-      if (snap.exists && this.merge((snap.data() || {}).rec)){ this.saveLocal(); this.emit(); }
-      await this.ref.set({ rec: this.rec });
+      if (snap.exists){ const dd = snap.data() || {}; const a = this.merge(dd.rec), b = this.mergePrac(dd.prac); if (a || b){ this.saveLocal(); if (a) this.emit(); } }
+      await this.ref.set({ rec: this.rec, prac: this.prac });
     }
     catch(e){
       const code = e && e.code;
@@ -762,6 +799,43 @@ function storeNote(){
   return Store.mode === 'db'
     ? 'ההתקדמות נשמרת בחשבון שלך ומסונכרנת בין מכשירים. רק את/ה רואה אותה.'
     : 'ההתקדמות נשמרת בדפדפן הזה בלבד. בדפדפן או במכשיר אחר היא תתחיל מאפס.';
+}
+
+
+/* ================= practice checklist ================= */
+function pracSteps(it){ return [...String(it.secs && it.secs.practice || '').matchAll(/<li>([\s\S]*?)<\/li>/g)].map(m => m[1]); }
+function pracCount(it){ const s = pracSteps(it), p = Store.pget(it.id); const tot = s.length + p.m.length; const done = s.filter((_, i) => p.d[i]).length + p.m.filter(x => x.d).length; return [done, tot]; }
+function pracRow(id, key, html, done, note, mine){
+  return `<li class="pr-row${done ? ' done' : ''}">
+    <button type="button" class="pr-check" data-prc="${id}|${key}" aria-pressed="${done}" aria-label="${done ? 'בטל סימון' : 'סמן שעשיתי'}">${CHECK}</button>
+    <div class="pr-main"><div class="pr-txt">${html}</div>
+      <textarea class="pr-note" data-prn="${id}|${key}" rows="2" placeholder="איך זה נראה אצלי? מה ניסיתי, מה למדתי"${note ? '' : ' hidden'}>${esc(note || '')}</textarea></div>
+    <div class="pr-tools"><button type="button" class="pr-tool" data-prnote="${id}|${key}" aria-label="הערה אישית" title="הערה אישית"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></button>${mine ? `<button type="button" class="pr-tool" data-prdel="${id}|${key}" aria-label="מחיקת הצעד" title="מחיקה"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button>` : ''}</div>
+  </li>`;
+}
+function practiceBox(it){
+  const steps = pracSteps(it);
+  if (!steps.length) return it.secs.practice || '';
+  const p = Store.pget(it.id), [done, tot] = pracCount(it);
+  return `<div class="prac" data-prac="${it.id}">
+    <div class="pr-head"><span>עשיתי <b>${done}</b> מתוך ${tot}</span>${bar(done, tot)}</div>
+    <ul class="pr-list">${steps.map((h, i) => pracRow(it.id, i, h, !!p.d[i], p.n[i], false)).join('')}${p.m.map((x, j) => pracRow(it.id, 'm' + j, esc(x.s), !!x.d, x.n, true)).join('')}</ul>
+    <form class="pr-add" data-pradd="${it.id}"><input type="text" maxlength="200" placeholder="הוספת צעד משלי" aria-label="הוספת צעד משלי"><button type="submit" class="btn">הוספה</button></form>
+  </div>`;
+}
+function pracRefresh(id){
+  const box = $main.querySelector(`.prac[data-prac="${id}"]`);
+  if (!box) return;
+  box.outerHTML = practiceBox(IT[id]);
+  const [done, tot] = pracCount(IT[id]);
+  $main.querySelectorAll(`[data-praccount="${id}"]`).forEach(s => s.textContent = `${done}/${tot}`);
+}
+function pracKey(s){ const [id, k] = s.split('|'); return [id, k]; }
+function pracUpdate(id, k, fn){
+  const p = Store.pget(id);
+  if (k[0] === 'm'){ const j = +k.slice(1); if (p.m[j]) fn(p.m[j], p, 'm', j); }
+  else fn(null, p, 'b', +k);
+  Store.pset(id, p);
 }
 
 /* ================= shared renderers ================= */
@@ -1199,6 +1273,7 @@ function pageItem(id){
     SEC_ORDER.forEach(([k, label]) => {
       const h = it.secs[k]; if (!h || !h.trim()) return;
       n++;
+      if (k === 'practice'){ const [dn, tt] = pracCount(it); body += acc(`<b>${esc(label)}</b><span class="pr-badge" data-praccount="${it.id}">${dn}/${tt}</span>`, practiceBox(it), `sec-${k}`, `sec-${k}`, false); return; }
       body += acc(`<b>${esc(label)}</b>`, h, `sec-${k}`, `sec-${k}`, k === 'ideas');
       toc += `<button data-jump="sec-${k}">${esc(label)}</button>`;
     });
@@ -1301,7 +1376,7 @@ function outlineBlock(it, first){
   return `<div class="item-head" style="margin-top:${first ? 22 : 40}px"><h2 style="font-size:28px">${esc(it.title)}</h2><div class="by">${byline(it)}</div></div>
   ${hasSecs ? `<div class="actions">${readBtn(it.id, true)}<a class="btn" href="#i-${it.id}">לסיכום המלא</a></div>` : `<p class="muted" style="margin-top:6px">${esc(it.desc || '')} המסמך יתווסף בהמשך.</p>`}
   ${srcBox(it)}
-  ${hasSecs ? `<div class="acc-group">${acc('<b>בקצרה</b>', it.secs.abstract)}${acc('<b>מבנה, שלבים ולוחות זמנים</b>', it.secs.models)}${acc('<b>יישום למתמחה</b>', it.secs.practice)}</div>` : ''}`;
+  ${hasSecs ? `<div class="acc-group">${acc('<b>בקצרה</b>', it.secs.abstract)}${acc('<b>מבנה, שלבים ולוחות זמנים</b>', it.secs.models)}${it.secs.practice ? acc(`<b>יישום למתמחה</b><span class="pr-badge" data-praccount="${it.id}">${pracCount(it).join('/')}</span>`, practiceBox(it)) : ''}</div>` : ''}`;
 }
 function outlineItems(o){ return [o.item].concat(o.also || []).filter(id => IT[id]).map(id => IT[id]); }
 function pageOutlines(){
@@ -1458,6 +1533,12 @@ document.addEventListener('click', e => {
   if (rn){ const nx = rn.dataset.next; if (!Store.isRead(rn.dataset.readnext)) Store.toggle(rn.dataset.readnext); location.hash = '#i-' + nx; return; }
   const aa = e.target.closest('[data-accall]');
   if (aa){ const ds = [...$main.querySelectorAll('details.acc')]; const open = !ds.every(d => d.open); ds.forEach(d => d.open = open); aa.textContent = open ? 'סגירת כל הסעיפים' : 'פתיחת כל הסעיפים'; return; }
+  const prc = e.target.closest('[data-prc]');
+  if (prc){ const [id, k] = pracKey(prc.dataset.prc); pracUpdate(id, k, (x, p, kind, i) => { if (kind === 'm') x.d = !x.d; else { if (p.d[i]) delete p.d[i]; else p.d[i] = 1; } }); pracRefresh(id); const nb = $main.querySelector(`[data-prc="${prc.dataset.prc}"]`); if (nb) nb.focus({ preventScroll: true }); return; }
+  const prn = e.target.closest('[data-prnote]');
+  if (prn){ const ta = $main.querySelector(`[data-prn="${prn.dataset.prnote}"]`); if (ta){ ta.hidden = false; ta.focus(); } return; }
+  const prd = e.target.closest('[data-prdel]');
+  if (prd){ const [id, k] = pracKey(prd.dataset.prdel); const p = Store.pget(id); p.m.splice(+k.slice(1), 1); Store.pset(id, p); pracRefresh(id); return; }
   const t = e.target.closest('[data-toggle]');
   if (t){ e.preventDefault(); Store.toggle(t.dataset.toggle); return; }
   const j = e.target.closest('[data-jump]');
@@ -1482,6 +1563,24 @@ let inT = null;
 document.addEventListener('input', e => {
   if (e.target.id === 'libq'){ LIB.q = e.target.value; clearTimeout(inT); inT = setTimeout(renderLib, 120); }
   if (e.target.id === 'glq'){ GL.q = e.target.value; clearTimeout(inT); inT = setTimeout(renderGlossary, 120); }
+});
+
+let prTimer = null;
+document.addEventListener('input', e => {
+  const ta = e.target.closest && e.target.closest('[data-prn]');
+  if (!ta) return;
+  clearTimeout(prTimer);
+  prTimer = setTimeout(() => { const [id, k] = pracKey(ta.dataset.prn); const v = ta.value.slice(0, 2000); pracUpdate(id, k, (x, p, kind, i) => { if (kind === 'm') x.n = v; else { if (v.trim()) p.n[i] = v; else delete p.n[i]; } }); }, 500);
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest && e.target.closest('[data-pradd]');
+  if (!f) return;
+  e.preventDefault();
+  const inp = f.querySelector('input'), s = inp.value.trim().slice(0, 200);
+  if (!s) return;
+  const id = f.dataset.pradd, p = Store.pget(id);
+  p.m.push({ s, d: 0 }); Store.pset(id, p); pracRefresh(id);
+  const ni = $main.querySelector(`[data-pradd="${id}"] input`); if (ni) ni.focus();
 });
 document.getElementById('skipMain').addEventListener('click', e => { e.preventDefault(); $main.focus(); });
 document.getElementById('searchForm').addEventListener('submit', e => {
