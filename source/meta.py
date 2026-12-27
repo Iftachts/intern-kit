@@ -83,7 +83,7 @@ ITEMS = [
          desc="פרק קלאסי שמציג מודל אינטגרטיבי לקונסולטציה במסגרות חינוכיות, מתוך הספר \"עבודה פסיכולוגית בבית הספר\" (מאגנס)."),
     dict(id="barakstein2014", title="לעבוד עם טיפוסים: קולות קבוצתיים בכיתה", authors="ח' ברק שטיין", year="2014",
          cite="ברק שטיין, ח' (2014). לעבוד עם טיפוסים: קולות קבוצתיים בכתה.",
-         url="https://www.helibarak.com/articlesgroups", file=None, kind="article", placements=[("s2", "therapy")],
+         url="https://www.helibarak.com/articlesgroups", file=None, kind="article", placements=[("s2", "system")],
          desc="מאמר על התבוננות בכיתה כקבוצה ועל ה\"קולות\" והתפקידים הקבוצתיים שתלמידים נושאים בה."),
     dict(id="gantz2021", title="טיפול בהורים: כשהפתולוגיה תוקפת את הטיפול", authors="ירדנה גנץ", year="2021",
          cite="גנץ, י' (14 בנובמבר 2021). טיפול בהורים: כשהפתולוגיה תוקפת את הטיפול. פסיכולוגיה עברית.",
