@@ -603,6 +603,15 @@ a{text-underline-offset:4px}
 details.acc > summary:hover{border-radius:var(--radius)}
 details.acc[open] > summary{border-radius:var(--radius) var(--radius) 0 0}
 footer{background:transparent}
+.dom-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
+.dom-track .yt-card.dc{flex:none}
+.dom-track .dc .dc-txt{display:flex;flex-direction:column;align-items:center;gap:4px}
+.dom-track .dc .yt-course{font-size:19px;line-height:1.3}
+.dom-track .dc.umb{grid-column:1/-1;flex-direction:row;justify-content:center;gap:16px;padding:18px 22px;border:2px solid var(--accent)}
+.dom-track .dc.umb .dc-txt{align-items:flex-start;text-align:start}
+.dom-track .dc.umb .bar{width:220px;margin:0}
+@media (max-width:900px){.dom-track{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.dom-track{gap:8px}.dom-track .dc .yt-course{font-size:15px}.dom-track .dc.umb{flex-wrap:wrap}.dom-track .dc.umb .bar{width:100%;flex-basis:100%}}
 .termpop-bg{position:fixed;inset:0;background:rgba(20,22,26,.45);z-index:80}
 .termpop{position:fixed;z-index:81;inset-inline:50%;top:50%;transform:translate(50%,-50%);width:min(560px,calc(100vw - 32px));max-height:min(80vh,640px);overflow:auto;background:var(--surface);color:var(--ink);border-radius:18px;padding:22px 24px 18px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .termpop[hidden],.termpop-bg[hidden]{display:none}
@@ -1125,6 +1134,7 @@ function skipBar(sid, nxt){
 function stageOfItem(it){ return it.placements.length ? it.placements[0][0] : null; }
 
 const YT_ICO = {"s1": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 21v-8\"/><path d=\"M12 13c0-4-3-6-7-6 0 4 3 6 7 6z\"/><path d=\"M12 11c0-3.5 2.5-6 7-6 0 4-3 6-7 6z\"/></svg>", "s2": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 7l8-4 8 4-8 4z\"/><path d=\"M4 12l8 4 8-4\"/><path d=\"M4 17l8 4 8-4\"/></svg>", "s3": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 9l10-5 10 5-10 5z\"/><path d=\"M6 11v5c3 2.5 9 2.5 12 0v-5\"/><path d=\"M22 9v6\"/></svg>"};
+const DOM_ICO = {"general": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6\"/></svg>", "system": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 21h18M5 21V9l7-5 7 5v12\"/><path d=\"M10 21v-5h4v5\"/></svg>", "diag": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"6\"/><path d=\"M20 20l-4.5-4.5\"/></svg>", "therapy": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z\"/><path d=\"M19 9h1a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v3l-3-3h-3\"/></svg>", "emerg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6\"/></svg>"};
 function pageHome(){
   const cur = currentYear(), mine = myYear();
   const total = ALL_IDS.length, done = Store.count(ALL_IDS);
@@ -1149,7 +1159,7 @@ function pageHome(){
   <p class="home-q">אז מאיפה מתחילים?</p>
   <nav class="year-track" aria-label="שנות ההתמחות">${track}</nav>
   <div class="home-q home-q2 hq-row"><span>או לפי תחום ההתמחות</span><a href="#map">מבט על: שנים מול תחומים ←</a></div>
-  <nav class="dom-track" aria-label="תחומי ההתמחות">${D.domains.map(d => { const ids = itemsIn(null, d.id).map(i => i.id), n = Store.count(ids); return `<a class="dom-card${d.id === 'general' ? ' umb' : ''}" href="#d-${d.id}" style="--c:${dcol(d.id)}">${d.id === 'general' ? '<small>קטגוריית על</small>' : ''}<b><span class="dot"></span>${esc(d.long)}</b><span class="m">${ids.length} פריטים${n ? ` · ${n} נקראו` : ''}</span>${bar(n, ids.length)}</a>`; }).join('')}</nav>
+  <nav class="dom-track" aria-label="תחומי ההתמחות">${D.domains.map(d => { const ids = itemsIn(null, d.id).map(i => i.id), n = Store.count(ids), umb = d.id === 'general'; return `<a class="yt-card dc${umb ? ' umb' : ''}" href="#d-${d.id}"><span class="yt-ico">${DOM_ICO[d.id] || ''}</span><span class="dc-txt">${umb ? '<span class="yt-yr">קטגוריית על</span>' : ''}<span class="yt-course">${esc(d.long)}</span><span class="yt-meta">${ids.length} פריטים · ${n} נקראו</span><span class="yt-count">${n}/${ids.length}</span></span>${bar(n, ids.length)}</a>`; }).join('')}</nav>
   <div class="outl-strip"><b>מתווי ותפיסת העבודה</b><span class="m">מלווים את כל השנים: מה נכלל בעבודה בכל מסגרת. כדאי להכיר את המתווה של המסגרת שלך כבר בהתחלה.</span>
     <div class="row">${D.outlines.map(o => `<a class="chip" href="#o-${o.id}">${esc(o.label)}</a>`).join('')}<a class="chip" href="#outlines">לכל המתווים</a></div></div>
 
