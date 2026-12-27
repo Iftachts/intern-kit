@@ -12,7 +12,7 @@ DOMAINS = [
     {"id": "system", "label": "מערכת", "long": "אבחון והתערבות במערכת"},
     {"id": "diag", "label": "פסיכודיאגנוסטיקה", "long": "פסיכודיאגנוסטיקה"},
     {"id": "therapy", "label": "פסיכותרפיה", "long": "פסיכותרפיה"},
-    {"id": "emerg", "label": "חירום", "long": "חירום"},
+    {"id": "emerg", "label": "חירום וסיכון", "long": "חירום וסיכון"},
 ]
 
 # kind: article | outline | tool | book | presentation | theory

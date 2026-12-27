@@ -1223,7 +1223,7 @@ function pageDomains(){
   const card = (d, wide) => { const ids = itemsIn(null, d.id).map(i => i.id);
     return `<a class="tool-card${wide ? ' umbrella' : ''}" href="#d-${d.id}" style="--c:${dcol(d.id)}">${wide ? '<span class="eyebrow">קטגוריית על</span>' : ''}<b style="display:flex;gap:8px;align-items:center"><span class="dot" style="width:12px;height:12px"></span>${esc(d.long)}</b>${wide ? '<span class="muted">מה פירוש להיות פסיכולוג חינוכי ואיך לומדים להיות כזה. השאלה הזאת עוברת דרך כל ארבעת התחומים.</span>' : ''}<span>${ids.length} פריטים · ${D.glossary.filter(g => g.domains.includes(d.id)).length} מושגים</span>${bar(Store.count(ids), ids.length)}</a>`; };
   const top = D.domains.find(d => d.id === 'general');
-  return `<div class="pagehead"><h1>תחומי ההתמחות</h1><p class="lede">זהות מקצועית היא קטגוריית העל. תחתיה ארבעה תחומים: אבחון והתערבות במערכת, פסיכודיאגנוסטיקה, פסיכותרפיה וחירום. חינוך מיוחד ועבודה קהילתית נכללים בתחום המערכתי.</p></div>
+  return `<div class="pagehead"><h1>תחומי ההתמחות</h1><p class="lede">זהות מקצועית היא קטגוריית העל. תחתיה ארבעה תחומים: אבחון והתערבות במערכת, פסיכודיאגנוסטיקה, פסיכותרפיה, וחירום וסיכון. חינוך מיוחד ועבודה קהילתית נכללים בתחום המערכתי.</p></div>
   <div style="margin-top:24px">${top ? card(top, true) : ''}</div>
   <div class="tool-grid domain-grid" style="margin-top:14px">${D.domains.filter(d => d.id !== 'general').map(d => card(d)).join('')}</div>`;
 }
