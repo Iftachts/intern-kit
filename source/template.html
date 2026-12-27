@@ -1136,7 +1136,7 @@ function pageHome(){
     <div class="stars" aria-hidden="true">${'<svg viewBox="0 0 10 10"><path d="M5 0l1.2 3.4H10L7 5.6l1.1 3.6L5 7.1 1.9 9.2 3 5.6 0 3.4h3.8z"/></svg>'.repeat(7)}</div>
     <div class="eyebrow">פסיכולוגיה חינוכית · שפ"ח תל אביב-יפו</div>
     <h1>קיט<br>ההתמחות.</h1>
-    <p class="lede">רשימת קריאה שבנויה לפי שנות ההתמחות. מתחילים במאמרי שנה א' וממשיכים קדימה, שנה אחרי שנה. לכל מאמר יש סיכום, קובץ מקור או קישור, וכלים לעבודה בשטח.</p>
+    <p class="lede">רשימת קריאה מסודרת לפי שנות ההתמחות: מתחילים בשנה א' ומתקדמים שנה אחר שנה. לכל מאמר מצורפים סיכום, קובץ מקור או קישור, וכלים לעבודה בשטח.</p>
     <div class="myyear"><label for="myYearSel">אני בשנה:</label>
       <select id="myYearSel"><option value="">לפי ההתקדמות שלי</option>${D.stages.map(s => `<option value="${s.id}"${mine === s.id ? ' selected' : ''}>${esc(s.label)} · ${esc(s.course)}</option>`).join('')}</select></div>
   </section>
@@ -1144,7 +1144,7 @@ function pageHome(){
   <nav class="year-track" aria-label="שנות ההתמחות">${track}</nav>
   <div class="home-q home-q2 hq-row"><span>או לפי תחום ההתמחות</span><a href="#map">מבט על: שנים מול תחומים ←</a></div>
   <nav class="dom-track" aria-label="תחומי ההתמחות">${D.domains.map(d => { const ids = itemsIn(null, d.id).map(i => i.id), n = Store.count(ids); return `<a class="yt-card dc" href="#d-${d.id}"><span class="yt-ico">${DOM_ICO[d.id] || ''}</span><span class="dc-txt"><span class="yt-course">${esc(d.long)}</span><span class="yt-meta">${ids.length} פריטים · ${n} נקראו</span><span class="yt-count">${n}/${ids.length}</span></span>${bar(n, ids.length)}</a>`; }).join('')}</nav>
-  <div class="outl-strip"><b>מתווי ותפיסת העבודה</b><span class="m">מלווים את כל השנים: מה נכלל בעבודה בכל מסגרת. כדאי להכיר את המתווה של המסגרת שלך כבר בהתחלה.</span>
+  <div class="outl-strip"><b>מתווי ותפיסת העבודה</b><span class="m">מלווים את כל שנות ההתמחות ומגדירים מה נכלל בעבודה בכל מסגרת. כדאי להכיר את המתווה של המסגרת שלך כבר בתחילת הדרך.</span>
     <div class="row">${D.outlines.map(o => `<a class="chip" href="#o-${o.id}">${esc(o.label)}</a>`).join('')}<a class="chip" href="#outlines">לכל המתווים</a></div></div>
 
 
@@ -1155,7 +1155,7 @@ function pageHome(){
 }
 
 function pageMap(){
-  return `<div class="pagehead"><h1>מבט על</h1><p class="lede">כל שלוש שנות ההתמחות מול תחומי ההתמחות: זהות מקצועית כקטגוריית על, ותחתיה ארבעת התחומים. העמודות הן השנים, לפי הסדר שבו קוראים.</p></div>
+  return `<div class="pagehead"><h1>מבט על</h1><p class="lede">שלוש שנות ההתמחות מול תחומי ההתמחות: זהות מקצועית כקטגוריית על, ותחתיה ארבעת התחומים. העמודות מסודרות לפי שנות הקריאה.</p></div>
   <div style="margin-top:22px">${matrix()}</div>
   <div class="legend"><span><i class="st"></i> טרם נקרא</span><span><i class="st on"></i> נקרא</span></div>
   <p class="muted" style="margin-top:18px">לסקירה לפי תחום: ${D.domains.map(d => `<a href="#d-${d.id}">${esc(d.long)}</a>`).join(' · ')}</p>`;
@@ -1212,7 +1212,7 @@ function pageStage(sid){
   const yset = new Set(ids);
   const terms = D.glossary.filter(g => g.sources.some(x => yset.has(x)));
   const res = D.resources.filter(r => r.stage === sid);
-  const exam = sid === 's3' ? `<section class="panel before"><div class="eyebrow">סוף ההתמחות</div><h2>הבחינה בתחום המערכתי</h2><p>מה מצופה לדעת בסוף ההתמחות, ותרשים זרימה להצגת מקרה מערכתי.</p><div class="actions"><a class="btn primary" href="#exam">להכנה לבחינה</a></div></section>` : '';
+  const exam = sid === 's3' ? `<section class="panel before"><div class="eyebrow">סוף ההתמחות</div><h2>הבחינה בתחום המערכתי</h2><p>הידע המצופה בסוף ההתמחות ותרשים זרימה להצגת מקרה מערכתי.</p><div class="actions"><a class="btn primary" href="#exam">להכנה לבחינה</a></div></section>` : '';
   const prevS = D.stages[k - 1], nextS = D.stages[k + 1];
   return `${yearSwitch(sid)}
   <div class="year-head">
@@ -1233,9 +1233,9 @@ function pageStage(sid){
 
 function pageDomains(){
   const card = (d, wide) => { const ids = itemsIn(null, d.id).map(i => i.id);
-    return `<a class="tool-card${wide ? ' umbrella' : ''}" href="#d-${d.id}" style="--c:${dcol(d.id)}">${wide ? '<span class="eyebrow">קטגוריית על</span>' : ''}<b style="display:flex;gap:8px;align-items:center"><span class="dot" style="width:12px;height:12px"></span>${esc(d.long)}</b>${wide ? '<span class="muted">מה פירוש להיות פסיכולוג חינוכי ואיך לומדים להיות כזה. השאלה הזאת עוברת דרך כל ארבעת התחומים.</span>' : ''}<span>${ids.length} פריטים · ${D.glossary.filter(g => g.domains.includes(d.id)).length} מושגים</span>${bar(Store.count(ids), ids.length)}</a>`; };
+    return `<a class="tool-card${wide ? ' umbrella' : ''}" href="#d-${d.id}" style="--c:${dcol(d.id)}">${wide ? '<span class="eyebrow">קטגוריית על</span>' : ''}<b style="display:flex;gap:8px;align-items:center"><span class="dot" style="width:12px;height:12px"></span>${esc(d.long)}</b>${wide ? '<span class="muted">מה פירוש להיות פסיכולוג חינוכי וכיצד לומדים זאת. שאלה זו עוברת כחוט השני בכל ארבעת התחומים.</span>' : ''}<span>${ids.length} פריטים · ${D.glossary.filter(g => g.domains.includes(d.id)).length} מושגים</span>${bar(Store.count(ids), ids.length)}</a>`; };
   const top = D.domains.find(d => d.id === 'general');
-  return `<div class="pagehead"><h1>תחומי ההתמחות</h1><p class="lede">זהות מקצועית היא קטגוריית העל. תחתיה ארבעה תחומים: אבחון והתערבות במערכת, פסיכודיאגנוסטיקה, פסיכותרפיה, וחירום וסיכון. חינוך מיוחד ועבודה קהילתית נכללים בתחום המערכתי.</p></div>
+  return `<div class="pagehead"><h1>תחומי ההתמחות</h1><p class="lede">זהות מקצועית היא קטגוריית העל, ותחתיה ארבעה תחומים: אבחון והתערבות במערכת, פסיכודיאגנוסטיקה, פסיכותרפיה, וחירום וסיכון. חינוך מיוחד ועבודה קהילתית נכללים בתחום המערכתי.</p></div>
   <div style="margin-top:24px">${top ? card(top, true) : ''}</div>
   <div class="tool-grid domain-grid" style="margin-top:14px">${D.domains.filter(d => d.id !== 'general').map(d => card(d)).join('')}</div>`;
 }
@@ -1367,7 +1367,7 @@ function renderGlossary(){
     `<div class="gl-letter" id="gl-${L}">${L}</div>` + by[L].map(g => `<details class="gl" data-gterm="${esc(g.term)}"><summary><span class="t">${esc(g.term)}</span>${g.en ? `<span class="en">${esc(g.en)}</span>` : ''}</summary>
       <div class="prose">${g.html}</div>
       <div class="meta">${g.domains.map(d => `<span style="display:inline-flex;gap:5px;align-items:center;--c:${dcol(d)}"><span class="dot"></span>${esc(DM[d] ? DM[d].label : d)}</span>`).join('')}${g.sources.length ? ' · מקורות: ' + g.sources.map(s => `<a class="ref" href="#i-${s}">${esc(IT[s].ref)}</a>`).join(', ') : ''}</div></details>`).join('')).join('')
-    : '<div class="empty-state">החיפוש במילון חזר ריק. אפשר לנסות ניסוח אחר או את החיפוש הכללי.</div>';
+    : '<div class="empty-state">לא נמצאו תוצאות במילון. אפשר לנסות ניסוח אחר או להשתמש בחיפוש הכללי.</div>';
 }
 
 /* outlines */
@@ -1382,7 +1382,7 @@ function outlineBlock(it, first){
 function outlineItems(o){ return [o.item].concat(o.also || []).filter(id => IT[id]).map(id => IT[id]); }
 function pageOutlines(){
   const o = D.outlines.find(x => x.id === OUT_TAB) || D.outlines[0];
-  return `<div class="pagehead"><h1>מתווי ותפיסת העבודה</h1><p class="lede">המתווים ומסמכי תפיסת העבודה מלווים את כל שנות ההתמחות, לצד רשימות הקריאה. הם המסמכים שמגדירים מה נכלל בעבודת הפסיכולוג בכל מסגרת. הם הבסיס לשיחה עם המנהל או הגננת על תוכנית העבודה השנתית.</p></div>
+  return `<div class="pagehead"><h1>מתווי ותפיסת העבודה</h1><p class="lede">המתווים ומסמכי תפיסת העבודה מלווים את כל שנות ההתמחות לצד רשימות הקריאה. הם מגדירים את תכולת עבודת הפסיכולוג בכל מסגרת ומהווים בסיס לשיחה עם המנהל או הגננת על תוכנית העבודה השנתית.</p></div>
   <div class="tabs">${D.outlines.map(x => `<a href="#o-${x.id}" class="tab" aria-current="${x.id === o.id ? 'true' : 'false'}">${esc(x.label)}</a>`).join('')}</div>
   ${o.note ? `<p class="note">${esc(o.note)}</p>` : ''}
   ${outlineItems(o).map((it, i) => outlineBlock(it, i === 0)).join('')}`;
@@ -1393,7 +1393,7 @@ function pageExam(){
   const r = IT.rubric, flow = TL['systemic-case-flow'];
   const reads = ['rubric', 'fuchs', 'psa_map', 'englert', 'turi_unconscious', 'nutkevitch2003', 'menzies', 'forest2014'].filter(x => IT[x]);
   return `<div class="pagehead"><div class="crumbs">${domainChip('system')}${stageChip('s3')}</div><h1>הבחינה בתחום המערכתי</h1>
-    <p class="lede">מה מצופה לדעת בסוף ההתמחות, ואיך לארגן הצגה של מקרה מערכתי.</p></div>
+    <p class="lede">הידע המצופה בסוף ההתמחות ואופן ארגון ההצגה של מקרה מערכתי.</p></div>
   <div class="actions">${readBtn('rubric', true)}<a class="btn" href="#i-rubric">לסיכום המלא של המחוון</a></div>
   ${srcBox(r)}
   <div class="acc-group">${acc('<b>בקצרה</b>', r.secs.abstract)}${acc('<b>הציפיות ותרשים הזרימה</b>', r.secs.models)}${flow ? acc(`<b>${esc(flow.title)}</b>`, `<p><b>מתי להשתמש:</b> ${esc(flow.when)}</p>` + flow.html) : ''}${acc('<b>שאלות להכנה</b>', r.secs.questions)}</div>
@@ -1411,7 +1411,7 @@ function pageSearch(){
   const terms = D.glossary.filter(g => norm(g.term + ' ' + g.en).includes(q) || norm(g.html.replace(/<[^>]+>/g, ' ')).includes(q));
   const none = !items.length && !terms.length;
   return `<div class="pagehead"><h1>תוצאות עבור "${esc(SEARCH_Q)}"</h1><p class="lede">${items.length} פריטים · ${terms.length} מושגים</p></div>
-    ${none ? '<div class="empty-state">החיפוש חזר ריק. אפשר לנסות מילה אחרת או חלק ממילה.</div>' : ''}
+    ${none ? '<div class="empty-state">לא נמצאו תוצאות. אפשר לנסות מילה אחרת או חלק ממילה.</div>' : ''}
     ${terms.length ? `<div class="section-head"><h2>מושגים</h2></div><div class="related"><div class="row">${terms.slice(0, 30).map(g => `<button class="chip" style="border:0;cursor:pointer;font:inherit;font-size:13px;font-weight:600" data-term="${esc(g.term)}">${esc(g.term)}</button>`).join('')}</div></div>` : ''}
     ${items.length ? `<div class="section-head"><h2>פריטים</h2></div><div class="cards">${items.map(itemCard).join('')}</div>` : ''}`;
 }
@@ -1425,7 +1425,7 @@ function srcRow(it){
 function pageSources(){
   const nf = D.items.filter(i => i.file).length, nu = D.items.filter(i => i.url).length, nn = D.items.filter(i => !i.file && !i.url).length;
   const k = D.kitFile;
-  let h = `<div class="pagehead"><h1>מקורות</h1><p class="lede">כל המקורות לפי שנות ההתמחות, עם קובץ PDF לפתיחה וקישור למקור המקורי.</p></div>`;
+  let h = `<div class="pagehead"><h1>מקורות</h1><p class="lede">כל המקורות לפי שנות ההתמחות, בצירוף קובץ PDF לפתיחה וקישור למקור.</p></div>`;
   D.stages.forEach(s => {
     const list = D.items.filter(i => i.placements.length && i.placements[0][0] === s.id);
     h += `<div class="section-head"><h2>${esc(s.label)} · ${esc(s.course)}</h2></div><div class="srclist">${list.map(srcRow).join('')}</div>`;
