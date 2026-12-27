@@ -601,6 +601,14 @@ a{text-underline-offset:4px}
 details.acc > summary:hover{border-radius:var(--radius)}
 details.acc[open] > summary{border-radius:var(--radius) var(--radius) 0 0}
 footer{background:transparent}
+.termpop-bg{position:fixed;inset:0;background:rgba(20,22,26,.45);z-index:80}
+.termpop{position:fixed;z-index:81;inset-inline:50%;top:50%;transform:translate(50%,-50%);width:min(560px,calc(100vw - 32px));max-height:min(80vh,640px);overflow:auto;background:var(--surface);color:var(--ink);border-radius:18px;padding:22px 24px 18px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.termpop[hidden],.termpop-bg[hidden]{display:none}
+.termpop h2{margin:0 0 4px;font-size:24px;padding-inline-end:36px}
+.termpop-def{margin-top:12px}
+.termpop-src{font-size:14px;margin:12px 0 8px}
+.termpop-x{position:absolute;top:12px;inset-inline-end:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--surface-2);color:var(--ink);cursor:pointer;font-size:16px}
+@media (max-width:600px){.termpop{top:auto;bottom:0;transform:translateX(50%);border-radius:18px 18px 0 0;max-height:75vh;width:100vw}}
 .backlink{display:inline-block;margin:4px 0 12px;font-size:15px;font-weight:600;text-decoration:none}
 .backlink:hover{text-decoration:underline}
 .hq-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -711,6 +719,8 @@ body{background-attachment:scroll;background:
 </header>
 <main class="wrap" id="main" tabindex="-1"></main>
 
+<div class="termpop-bg" id="termBg" hidden></div>
+<div class="termpop" id="termPop" hidden role="dialog" aria-modal="true" aria-labelledby="termTitle"><button type="button" class="termpop-x" id="termClose" aria-label="סגירה">✕</button><div id="termBody"></div></div>
 <div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-labelledby="readerTitle">
   <div class="reader-bar">
     <button type="button" class="btn" id="readerClose">✕ סגירה</button>
@@ -1545,6 +1555,10 @@ document.addEventListener('click', e => {
   const L = e.target.closest('[data-letter]');
   if (L){ const s = document.getElementById('gl-' + L.dataset.letter); if (s) s.scrollIntoView({ block: 'start' }); return; }
   const term = e.target.closest('[data-term]');
+  if (term && current() !== 'glossary' && openTerm(term.dataset.term, term)) return;
+  if (e.target.closest('#termClose') || e.target.id === 'termBg'){ closeTerm(); return; }
+  const tg = e.target.closest('[data-togloss]');
+  if (tg){ const nm = tg.dataset.togloss; closeTerm(); GL.q = ''; GL.domain = ''; location.hash = '#glossary'; setTimeout(() => { const el = document.querySelector(`.gl[data-gterm="${CSS.escape(nm)}"]`); if (el){ el.open = true; el.scrollIntoView({ block: 'start' }); } }, 30); return; }
   if (term){ GL.q = ''; GL.domain = ''; if (current() === 'glossary') render(false); else location.hash = '#glossary';
     setTimeout(() => { const el = document.querySelector(`.gl[data-gterm="${CSS.escape(term.dataset.term)}"]`); if (el){ el.open = true; el.scrollIntoView({ block: 'start' }); } }, 30); return; }
   const cp = e.target.closest('[data-copy]');
@@ -1552,7 +1566,29 @@ document.addEventListener('click', e => {
     try { navigator.clipboard.writeText(txt).then(done, () => selectText(cp)); } catch(err){ selectText(cp); } return; }
 });
 function selectText(btn){ const p = btn.parentElement.querySelector('p'); if (!p) return; const rg = document.createRange(); rg.selectNodeContents(p); const s = getSelection(); s.removeAllRanges(); s.addRange(rg); }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$r('reader').hidden) closeReader(); });
+
+/* term popup */
+let termOpener = null;
+function openTerm(name, opener){
+  const g = D.glossary.find(x => x.term === name);
+  if (!g) return false;
+  termOpener = opener || null;
+  $r('termBody').innerHTML = `<h2 id="termTitle">${esc(g.term)}</h2>${g.en ? `<div class="muted" dir="ltr" style="text-align:end">${esc(g.en)}</div>` : ''}
+    <div class="prose termpop-def">${g.html}</div>
+    ${g.sources.length ? `<div class="muted termpop-src">מקורות: ${g.sources.filter(s => IT[s]).map(s => `<a href="#i-${s}">${esc(IT[s].ref)}</a>`).join(', ')}</div>` : ''}
+    <button type="button" class="linkbtn" data-togloss="${esc(g.term)}">לכל המילון ←</button>`;
+  $r('termBg').hidden = false; $r('termPop').hidden = false;
+  $r('termClose').focus();
+  return true;
+}
+function closeTerm(){
+  if ($r('termPop').hidden) return;
+  $r('termBg').hidden = true; $r('termPop').hidden = true;
+  if (termOpener && termOpener.isConnected) termOpener.focus({ preventScroll: true });
+  termOpener = null;
+}
+window.addEventListener('hashchange', closeTerm);
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!$r('termPop').hidden) closeTerm(); else if (!$r('reader').hidden) closeReader(); } });
 document.addEventListener('change', e => { if (e.target.id === 'myYearSel'){ setMyYear(e.target.value); render(true); } });
 let inT = null;
 document.addEventListener('input', e => {
