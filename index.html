@@ -1270,13 +1270,13 @@ function pageItem(id){
   body += srcBox(it);
   if (it.inFolder){
     body += `<div class="acc-tools"><button type="button" class="linkbtn" data-accall>פתיחת כל הסעיפים</button></div>`;
-    body += `<div class="acc-group">` + acc('<b>בקצרה</b>', it.secs.abstract || '', 'sec-abstract', 'lead', true);
+    body += `<div class="acc-group">` + acc('<b>בקצרה</b>', it.secs.abstract || '', 'sec-abstract', 'lead', false);
     let n = 0;
     SEC_ORDER.forEach(([k, label]) => {
       const h = it.secs[k]; if (!h || !h.trim()) return;
       n++;
       if (k === 'practice'){ const [dn, tt] = pracCount(it); body += acc(`<b>${esc(label)}</b><span class="pr-badge" data-praccount="${it.id}">${dn}/${tt}</span>`, practiceBox(it), `sec-${k}`, `sec-${k}`, false); toc += `<button data-jump="sec-${k}">${esc(label)}</button>`; return; }
-      body += acc(`<b>${esc(label)}</b>`, h, `sec-${k}`, `sec-${k}`, k === 'ideas');
+      body += acc(`<b>${esc(label)}</b>`, h, `sec-${k}`, `sec-${k}`, false);
       toc += `<button data-jump="sec-${k}">${esc(label)}</button>`;
     });
     D.tools.filter(t => t.sources.includes(id)).forEach(t => {
