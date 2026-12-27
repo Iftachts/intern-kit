@@ -603,15 +603,13 @@ a{text-underline-offset:4px}
 details.acc > summary:hover{border-radius:var(--radius)}
 details.acc[open] > summary{border-radius:var(--radius) var(--radius) 0 0}
 footer{background:transparent}
-.dom-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
+.dom-track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:14px}
 .dom-track .yt-card.dc{flex:none}
 .dom-track .dc .dc-txt{display:flex;flex-direction:column;align-items:center;gap:4px}
-.dom-track .dc .yt-course{font-size:19px;line-height:1.3}
-.dom-track .dc.umb{grid-column:1/-1;flex-direction:row;justify-content:center;gap:16px;padding:18px 22px;border:2px solid var(--accent)}
-.dom-track .dc.umb .dc-txt{align-items:flex-start;text-align:start}
-.dom-track .dc.umb .bar{width:220px;margin:0}
-@media (max-width:900px){.dom-track{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:640px){.dom-track{gap:8px}.dom-track .dc .yt-course{font-size:15px}.dom-track .dc.umb{flex-wrap:wrap}.dom-track .dc.umb .bar{width:100%;flex-basis:100%}}
+.dom-track .dc .yt-course{font-size:18px;line-height:1.3}
+.dom-track .dc .bar{margin-top:auto}
+@media (max-width:900px){.dom-track{grid-template-columns:repeat(6,minmax(0,1fr))}.dom-track .dc{grid-column:span 2}.dom-track .dc:nth-child(n+4){grid-column:span 3}}
+@media (max-width:640px){.dom-track{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.dom-track .dc,.dom-track .dc:nth-child(n+4){grid-column:auto}.dom-track .dc:last-child{grid-column:1/-1}.dom-track .dc .yt-course{font-size:15px}}
 .termpop-bg{position:fixed;inset:0;background:rgba(20,22,26,.45);z-index:80}
 .termpop{position:fixed;z-index:81;inset-inline:50%;top:50%;transform:translate(50%,-50%);width:min(560px,calc(100vw - 32px));max-height:min(80vh,640px);overflow:auto;background:var(--surface);color:var(--ink);border-radius:18px;padding:22px 24px 18px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .termpop[hidden],.termpop-bg[hidden]{display:none}
@@ -632,19 +630,8 @@ footer{background:transparent}
 .prog-strip .store-note{grid-column:1/-1;margin:0;padding:0;border:0}
 @media (max-width:640px){.prog-strip{grid-template-columns:1fr auto;order:3}.prog-strip .ps-bar{grid-column:1/-1}}
 .home-q2{margin-top:30px}
-.dom-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
-.dom-card{display:flex;flex-direction:column;gap:6px;padding:16px 18px;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
-.dom-card:hover{border-color:var(--line-strong);transform:translateY(-1px)}
-.dom-card b{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;line-height:1.3}
-.dom-card .dot{width:11px;height:11px;flex:none}
-.dom-card .m{font-size:13px;color:var(--muted)}
-.dom-card .bar{margin-top:auto}
-.dom-card.umb{grid-column:1/-1;border:2px solid var(--accent);flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:14px}
-.dom-card.umb small{color:var(--accent);font-weight:700;font-size:13px;flex-basis:100%}
-.dom-card.umb .bar{flex:1 1 160px;max-width:260px;margin:0}
 .nav .nav-dom{font-weight:600}
-@media (max-width:900px){.dom-track{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:640px){.home > .home-q2,.home > .dom-track{order:2}.dom-card{padding:12px 14px}.dom-card b{font-size:15px}}
+@media (max-width:640px){.home > .home-q2,.home > .dom-track{order:2}}
 
 .pr-badge{margin-inline-start:10px;font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:1px 9px}
 .prac{margin:4px 0 2px;min-width:0}
@@ -1159,7 +1146,7 @@ function pageHome(){
   <p class="home-q">אז מאיפה מתחילים?</p>
   <nav class="year-track" aria-label="שנות ההתמחות">${track}</nav>
   <div class="home-q home-q2 hq-row"><span>או לפי תחום ההתמחות</span><a href="#map">מבט על: שנים מול תחומים ←</a></div>
-  <nav class="dom-track" aria-label="תחומי ההתמחות">${D.domains.map(d => { const ids = itemsIn(null, d.id).map(i => i.id), n = Store.count(ids), umb = d.id === 'general'; return `<a class="yt-card dc${umb ? ' umb' : ''}" href="#d-${d.id}"><span class="yt-ico">${DOM_ICO[d.id] || ''}</span><span class="dc-txt">${umb ? '<span class="yt-yr">קטגוריית על</span>' : ''}<span class="yt-course">${esc(d.long)}</span><span class="yt-meta">${ids.length} פריטים · ${n} נקראו</span><span class="yt-count">${n}/${ids.length}</span></span>${bar(n, ids.length)}</a>`; }).join('')}</nav>
+  <nav class="dom-track" aria-label="תחומי ההתמחות">${D.domains.map(d => { const ids = itemsIn(null, d.id).map(i => i.id), n = Store.count(ids); return `<a class="yt-card dc" href="#d-${d.id}"><span class="yt-ico">${DOM_ICO[d.id] || ''}</span><span class="dc-txt"><span class="yt-course">${esc(d.long)}</span><span class="yt-meta">${ids.length} פריטים · ${n} נקראו</span><span class="yt-count">${n}/${ids.length}</span></span>${bar(n, ids.length)}</a>`; }).join('')}</nav>
   <div class="outl-strip"><b>מתווי ותפיסת העבודה</b><span class="m">מלווים את כל השנים: מה נכלל בעבודה בכל מסגרת. כדאי להכיר את המתווה של המסגרת שלך כבר בהתחלה.</span>
     <div class="row">${D.outlines.map(o => `<a class="chip" href="#o-${o.id}">${esc(o.label)}</a>`).join('')}<a class="chip" href="#outlines">לכל המתווים</a></div></div>
 
