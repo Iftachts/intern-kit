@@ -30,7 +30,7 @@ REF = {
  "menzies": "Menzies Lyth 1960", "armstrong": "Armstrong", "fuchs": "המפה של פוקס",
  "rubric": "המחוון המערכתי", "psa_map": "מפת המושגים הפסיכואנליטית-מערכתית",
  "cohen_parenting": "כהן, טיפול בהורות", "cohen2018": "כהן 2018, מצגת", "corona2020": "מצפן הקורונה 2020",
- "outline_elem": "ליבת העבודה ביסודי", "outline_sec": "ליבת העבודה בעל-יסודי", "outline_gan": "מודל העבודה בגנים",
+ "outline_elem": "ליבת העבודה ביסודי", "outline_sec": "ליבת העבודה בעל-יסודי", "outline_gan": "מודל העבודה בגנים", "outline_sped": "מתווה העבודה בחנ\"מ",
 }
 ids = {i["id"] for i in ITEMS}
 assert set(REF) == ids, (set(REF) ^ ids)

@@ -1,4 +1,5 @@
 <title>קיט ההתמחות בפסיכולוגיה חינוכית</title>
+<meta name="claude:search" content="אתר קריאה בעברית למתמחים בפסיכולוגיה חינוכית, מאורגן לפי שנות ההתמחות ותחומי ההתמחות. לכל מאמר יש סיכום, קובץ מקור או קישור, ומעקב קריאה אישי. כולל מילון מושגים, מתווי ותפיסת העבודה, ספרייה וחיפוש. עיצוב בהיר עם כותרות כבדות ומבטאי כחול.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22%232C6FC2%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2221%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2240%22%20r%3D%2211%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2246%22%20r%3D%225%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -646,7 +647,7 @@ body{background-attachment:scroll;background:
       <a href="#s2" data-r="s2" class="yr-link"><b>שנים ב'-ג'</b> <span class="c">מנה עיקרית</span></a>
       <a href="#s3" data-r="s3" class="yr-link"><b>שנה ד'</b> <span class="c">קינוח</span></a>
       <span class="nav-sep" aria-hidden="true"></span>
-      <a href="#outlines" data-r="outlines" class="nav-outl">מתווי עבודה</a>
+      <a href="#outlines" data-r="outlines" class="nav-outl">מתווי ותפיסת העבודה</a>
       <span class="nav-sep" aria-hidden="true"></span>
       <a href="#library" data-r="library">ספרייה</a>
       <a href="#glossary" data-r="glossary">מילון</a>
@@ -1036,8 +1037,8 @@ function pageHome(){
   </section>
   <p class="home-q">אז מאיפה מתחילים?</p>
   <nav class="year-track" aria-label="שנות ההתמחות">${track}</nav>
-  <div class="outl-strip"><b>מתווי עבודה</b><span class="m">מלווים את כל השנים: מה נכלל בעבודה בכל מסגרת. כדאי להכיר את המתווה של המסגרת שלך כבר בהתחלה.</span>
-    <div class="row">${D.outlines.map(o => `<a class="chip" href="#i-${o.item}">${esc(o.label)}</a>`).join('')}<a class="chip" href="#outlines">לכל המתווים</a></div></div>
+  <div class="outl-strip"><b>מתווי ותפיסת העבודה</b><span class="m">מלווים את כל השנים: מה נכלל בעבודה בכל מסגרת. כדאי להכיר את המתווה של המסגרת שלך כבר בהתחלה.</span>
+    <div class="row">${D.outlines.map(o => `<a class="chip" href="#o-${o.id}">${esc(o.label)}</a>`).join('')}<a class="chip" href="#outlines">לכל המתווים</a></div></div>
 
   <section class="home-grid">
     <div class="panel nextup">
@@ -1186,7 +1187,7 @@ function pageItem(id){
   if (!it) return notFound();
   const crumbs = it.placements.length
     ? domainsOf(it).map(domainChip).join('')
-    : `<a class="chip" href="#outlines">מתווי עבודה</a>`;
+    : `<a class="chip" href="#outlines">מתווי ותפיסת העבודה</a>`;
   let body = '', toc = '';
   body += srcBox(it);
   if (it.inFolder){
@@ -1209,7 +1210,7 @@ function pageItem(id){
   }
   const terms = D.glossary.filter(g => g.sources.includes(id));
   const ysid = stageOfItem(it);
-  const ypath = ysid ? yearPath(ysid) : D.outlines.map(o => IT[o.item]);
+  const ypath = ysid ? yearPath(ysid) : D.outlines.flatMap(o => outlineItems(o)).filter(i => i.file);
   const idx = ypath.indexOf(it);
   const prev = idx > 0 ? ypath[idx - 1] : null, next = idx >= 0 && idx < ypath.length - 1 ? ypath[idx + 1] : null;
   const yl = ysid ? ST[ysid].label : 'המתווים';
@@ -1293,16 +1294,20 @@ function renderGlossary(){
 
 /* outlines */
 let OUT_TAB = 'elem';
+function outlineBlock(it, first){
+  const hasSecs = it.secs && (it.secs.abstract || it.secs.models || it.secs.practice);
+  return `<div class="item-head" style="margin-top:${first ? 22 : 40}px"><h2 style="font-size:28px">${esc(it.title)}</h2><div class="by">${byline(it)}</div></div>
+  ${hasSecs ? `<div class="actions">${readBtn(it.id, true)}<a class="btn" href="#i-${it.id}">לסיכום המלא</a></div>` : `<p class="muted" style="margin-top:6px">${esc(it.desc || '')} המסמך יתווסף בהמשך.</p>`}
+  ${srcBox(it)}
+  ${hasSecs ? `<div class="acc-group">${acc('<b>בקצרה</b>', it.secs.abstract)}${acc('<b>מבנה, שלבים ולוחות זמנים</b>', it.secs.models)}${acc('<b>יישום למתמחה</b>', it.secs.practice)}</div>` : ''}`;
+}
+function outlineItems(o){ return [o.item].concat(o.also || []).filter(id => IT[id]).map(id => IT[id]); }
 function pageOutlines(){
   const o = D.outlines.find(x => x.id === OUT_TAB) || D.outlines[0];
-  const it = IT[o.item];
-  return `<div class="pagehead"><h1>מתווי עבודה</h1><p class="lede">המתווים עומדים בפני עצמם ואינם חלק מרשימת הקריאה של שנה מסוימת. הם המסמכים שמגדירים מה נכלל בעבודת הפסיכולוג בכל מסגרת. הם הבסיס לשיחה עם המנהל או הגננת על תוכנית העבודה השנתית.</p></div>
+  return `<div class="pagehead"><h1>מתווי ותפיסת העבודה</h1><p class="lede">המתווים ומסמכי תפיסת העבודה מלווים את כל שנות ההתמחות, לצד רשימות הקריאה. הם המסמכים שמגדירים מה נכלל בעבודת הפסיכולוג בכל מסגרת. הם הבסיס לשיחה עם המנהל או הגננת על תוכנית העבודה השנתית.</p></div>
   <div class="tabs">${D.outlines.map(x => `<a href="#o-${x.id}" class="tab" aria-current="${x.id === o.id ? 'true' : 'false'}">${esc(x.label)}</a>`).join('')}</div>
   ${o.note ? `<p class="note">${esc(o.note)}</p>` : ''}
-  <div class="item-head" style="margin-top:22px"><h2 style="font-size:28px">${esc(it.title)}</h2><div class="by">${byline(it)}</div></div>
-  <div class="actions">${readBtn(it.id, true)}<a class="btn" href="#i-${it.id}">לסיכום המלא</a></div>
-  ${srcBox(it)}
-  <div class="acc-group">${acc('<b>בקצרה</b>', it.secs.abstract)}${acc('<b>מבנה, שלבים ולוחות זמנים</b>', it.secs.models)}${acc('<b>יישום למתמחה</b>', it.secs.practice)}</div>`;
+  ${outlineItems(o).map((it, i) => outlineBlock(it, i === 0)).join('')}`;
 }
 
 /* exam */
@@ -1348,7 +1353,7 @@ function pageSources(){
     h += `<div class="section-head"><h2>${esc(s.label)} · ${esc(s.course)}</h2></div><div class="srclist">${list.map(srcRow).join('')}</div>`;
   });
   const outl = D.items.filter(i => !i.placements.length);
-  h += `<div class="section-head"><h2>מתווי עבודה</h2></div><div class="srclist">${outl.map(srcRow).join('')}</div>`;
+  h += `<div class="section-head"><h2>מתווי ותפיסת העבודה</h2></div><div class="srclist">${outl.map(srcRow).join('')}</div>`;
   return h;
 }
 

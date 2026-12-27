@@ -227,6 +227,10 @@ ITEMS = [
     dict(id="outline_gan", title="מודל עבודה בגנים", authors="שפ\"י, משרד החינוך", year="2013",
          cite="שפ\"י, משרד החינוך (ינואר 2013). מודל עבודה של הפסיכולוג החינוכי בגני הילדים.",
          url=None, file="מודל עבודה בגנים", kind="outline", placements=[]),
+    dict(id="outline_sped", title="מתווה העבודה בחינוך המיוחד", authors="שפ\"ח תל אביב-יפו", year="",
+         cite="שירות פסיכולוגי חינוכי תל אביב-יפו. מתווה העבודה של הפסיכולוג החינוכי בחינוך המיוחד.",
+         url=None, file=None, kind="outline", placements=[],
+         desc="המתווה שמגדיר את עבודת הפסיכולוג החינוכי בחינוך המיוחד."),
 ]
 
 RESOURCES = [
@@ -244,6 +248,6 @@ OUTLINES = [
     dict(id="gan", label="גיל רך", item="outline_gan"),
     dict(id="elem", label="יסודי", item="outline_elem"),
     dict(id="sec", label="על-יסודי", item="outline_sec"),
-    dict(id="sped", label="חינוך מיוחד", item="tlv_smallclasses",
+    dict(id="sped", label="חינוך מיוחד", item="outline_sped", also=["tlv_smallclasses"],
          note=None),
 ]
