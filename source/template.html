@@ -1256,8 +1256,7 @@ function pageDomain(did){
 }
 
 const SEC_ORDER = [
-  ['ideas', 'רעיונות מרכזיים'], ['models', 'מודלים, שלבים וטבלאות'], ['practice', 'יישום למתמחה'],
-  ['questions', 'שאלות להדרכה'], ['concepts', 'מושגי מפתח'], ['quotes', 'ציטוטים מהמקור'], ['toc', 'תוכן העניינים של המקור']
+  ['ideas', 'רעיונות מרכזיים'], ['concepts', 'מושגי מפתח'], ['practice', 'יישום למתמחה']
 ];
 function pageItem(id){
   const it = IT[id];
@@ -1274,7 +1273,7 @@ function pageItem(id){
     SEC_ORDER.forEach(([k, label]) => {
       const h = it.secs[k]; if (!h || !h.trim()) return;
       n++;
-      if (k === 'practice'){ const [dn, tt] = pracCount(it); body += acc(`<b>${esc(label)}</b><span class="pr-badge" data-praccount="${it.id}">${dn}/${tt}</span>`, practiceBox(it), `sec-${k}`, `sec-${k}`, false); return; }
+      if (k === 'practice'){ const [dn, tt] = pracCount(it); body += acc(`<b>${esc(label)}</b><span class="pr-badge" data-praccount="${it.id}">${dn}/${tt}</span>`, practiceBox(it), `sec-${k}`, `sec-${k}`, false); toc += `<button data-jump="sec-${k}">${esc(label)}</button>`; return; }
       body += acc(`<b>${esc(label)}</b>`, h, `sec-${k}`, `sec-${k}`, k === 'ideas');
       toc += `<button data-jump="sec-${k}">${esc(label)}</button>`;
     });
