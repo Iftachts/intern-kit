@@ -1044,9 +1044,9 @@ const onReaderResize = () => { if ($r('reader').hidden || !RD.doc) return; clear
 if ('ResizeObserver' in window){ let lastW = 0; new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w !== lastW){ lastW = w; onReaderResize(); } }).observe(document.getElementById('readerBody')); }
 else window.addEventListener('resize', onReaderResize);
 
-function itemCard(it){
+function itemCard(it, skipD){
   const tags = [];
-  domainsOf(it).forEach(d => tags.push(domainChip(d)));
+  domainsOf(it).filter(d => d !== skipD).forEach(d => tags.push(domainChip(d)));
   tags.push(srcTags(it));
   return `<article class="card${Store.isRead(it.id) ? ' read' : ''}">
     <div class="card-main">
@@ -1197,7 +1197,7 @@ function pageStage(sid){
   D.domains.forEach(d => {
     const list = D.items.filter(i => i.placements.some(p => p[0] === sid && p[1] === d.id));
     if (!list.length) return;
-    groups += `<section class="pgroup"><h2 class="group-title" style="--c:${dcol(d.id)}"><span class="dot"></span>${esc(d.long)} <a class="muted glink" href="#d-${d.id}">סקירת התחום</a></h2>`;
+    groups += `<section class="pgroup"><h2 class="group-title" style="--c:${dcol(d.id)}"><span class="dot"></span>${esc(d.long)} <a class="muted glink" href="#d-${d.id}">לעמוד התחום</a></h2>`;
     groups += list.length ? `<ol class="path">${list.map(i => pathRow(i, ++n)).join('')}</ol>` : '';
     groups += '</section>';
   });
@@ -1245,13 +1245,12 @@ function pageDomain(did){
   D.stages.forEach(s => {
     const list = D.items.filter(i => i.placements.some(p => p[0] === s.id && p[1] === did));
     byStage += `<div class="group-title">${esc(s.label)} · ${esc(s.course)}</div>`;
-    byStage += list.length ? `<div class="cards">${list.map(itemCard).join('')}</div>` : `<p class="muted">—</p>`;
+    byStage += list.length ? `<div class="cards">${list.map(x => itemCard(x, did)).join('')}</div>` : `<p class="muted">—</p>`;
   });
   const terms = D.glossary.filter(g => g.domains.includes(did));
   return `<div class="pagehead"><div class="crumbs"><a class="chip" href="#domains">תחומי ההתמחות</a></div>
     <div class="domain-hero" style="--c:${dcol(did)}"><span class="sw"></span><div><div class="eyebrow">תחום · ${esc(d.label)}</div><h1>${esc(d.long)}</h1></div></div>
     <div style="margin-top:14px;max-width:420px"><div class="prog-row"><span>נקראו</span><span>${Store.count(ids)}/${ids.length}</span>${bar(Store.count(ids), ids.length)}</div></div></div>
-    <div class="domain-body">${domainAcc(D.domainText[did] || '')}</div>
     <div class="section-head"><h2>הקריאה לפי שלבים</h2></div>${byStage}
     ${terms.length ? `<div class="section-head"><h2>מושגים בתחום</h2><a href="#glossary">למילון המלא</a></div><div class="related"><div class="row">${terms.map(g => `<button class="chip" style="border:0;cursor:pointer;font:inherit;font-size:13px;font-weight:600" data-term="${esc(g.term)}">${esc(g.term)}</button>`).join('')}</div></div>` : ''}`;
 }
