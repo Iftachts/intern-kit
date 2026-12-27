@@ -601,6 +601,8 @@ a{text-underline-offset:4px}
 details.acc > summary:hover{border-radius:var(--radius)}
 details.acc[open] > summary{border-radius:var(--radius) var(--radius) 0 0}
 footer{background:transparent}
+.backlink{display:inline-block;margin:4px 0 12px;font-size:15px;font-weight:600;text-decoration:none}
+.backlink:hover{text-decoration:underline}
 .hq-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .hq-row a{font-size:15px;font-weight:500}
 .prog-all{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);display:grid;gap:6px}
@@ -1287,15 +1289,9 @@ function pageItem(id){
   }
   const terms = D.glossary.filter(g => g.sources.includes(id));
   const ysid = stageOfItem(it);
-  const ypath = ysid ? yearPath(ysid) : D.outlines.flatMap(o => outlineItems(o)).filter(i => i.file);
-  const idx = ypath.indexOf(it);
-  const prev = idx > 0 ? ypath[idx - 1] : null, next = idx >= 0 && idx < ypath.length - 1 ? ypath[idx + 1] : null;
-  const yl = ysid ? ST[ysid].label : 'המתווים';
-  const posNote = idx >= 0 ? `<nav class="stepbar" aria-label="מעבר בין פריטים">
-    <span class="where"><a href="#${ysid || 'outlines'}">${esc(yl)}${ysid ? ' · ' + esc(ST[ysid].course) : ''}</a> · פריט ${idx + 1} מתוך ${ypath.length}</span><span class="sp"></span>
-    ${prev ? `<a class="stp" href="#i-${prev.id}" title="${esc(prev.title)}">→ הקודם</a>` : `<span class="stp off" aria-hidden="true">→ הקודם</span>`}
-    ${next ? `<a class="stp next" href="#i-${next.id}" title="${esc(next.title)}">הבא ←</a>` : `<span class="stp off" aria-hidden="true">הבא ←</span>`}
-  </nav>` : '';
+  const backHref = ysid ? '#' + ysid : '#outlines';
+  const backLabel = ysid ? `${ST[ysid].label} · ${ST[ysid].course}` : 'מתווי ותפיסת העבודה';
+  const posNote = `<a class="backlink" href="${backHref}">→ חזרה ל${esc(backLabel)}</a>`;
   const level = it.inFolder && it.stype ? `<div class="muted" style="font-size:14px;margin-top:6px">${esc(it.stype.split('(')[0].trim())}</div>` : '';
   return `<div class="item-layout"><div>
     <div class="crumbs">${crumbs}</div>
@@ -1305,9 +1301,8 @@ function pageItem(id){
     ${terms.length ? `<div class="related">
       ${terms.length ? `<h2>מושגים מהפריט</h2><div class="row">${terms.map(g => `<button class="chip" style="border:0;cursor:pointer;font:inherit;font-size:13px;font-weight:600" data-term="${esc(g.term)}">${esc(g.term)}</button>`).join('')}</div>` : ''}
     </div>` : ''}
-    <div class="finish">${!Store.isRead(id) && next ? `<button type="button" class="btn primary" data-readnext="${id}" data-next="${next.id}">סימון כנקרא והמשך לפריט הבא ←</button>${readBtn(id, true, false)}` : readBtn(id, true, !Store.isRead(id))}${Store.isRead(id) && next ? `<a class="btn" href="#i-${next.id}">לפריט הבא ←</a>` : ''}</div>
+    <div class="finish">${readBtn(id, true, !Store.isRead(id))}<a class="btn" href="${backHref}">חזרה ל${esc(backLabel)}</a></div>
     <div class="cite"><p><b>מראה מקום:</b> ${esc(it.cite)}</p><button class="btn" data-copy="${esc(it.cite)}" style="font-size:13px;padding:5px 10px">העתקה</button></div>
-    <nav class="pager items" aria-label="פריטים סמוכים">${prev ? `<a class="prev" href="#i-${prev.id}"><span class="arw" aria-hidden="true">→</span><span><small>הקודם ב${esc(yl)}</small>${esc(prev.title)}</span></a>` : ''}${next ? `<a class="next" href="#i-${next.id}"><span><small>הבא ב${esc(yl)}</small>${esc(next.title)}</span><span class="arw" aria-hidden="true">←</span></a>` : ''}</nav>
   </div>
   ${toc ? `<aside class="item-toc" aria-label="בדף הזה"><b>בדף הזה</b>${toc}</aside>` : '<span></span>'}
   </div>`;
