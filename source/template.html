@@ -702,7 +702,6 @@ body{background-attachment:scroll;background:
       <a href="#domains" data-r="domains" class="nav-dom">תחומי ההתמחות</a>
       <a href="#outlines" data-r="outlines" class="nav-outl">מתווי ותפיסת העבודה</a>
       <span class="nav-sep" aria-hidden="true"></span>
-      <a href="#library" data-r="library">ספרייה</a>
       <a href="#glossary" data-r="glossary">מילון</a>
       <a href="#sources" data-r="sources">מקורות</a>
     </nav>
@@ -1453,7 +1452,7 @@ function route(r){
   if (r === 'd-sped' || r === 'd-community') return [pageDomain('system'), 'domains'];
   if (r.startsWith('d-') && own(DM, r.slice(2))) return [pageDomain(r.slice(2)), 'domains'];
   if (r.startsWith('i-') && own(IT, r.slice(2))){ const itx = IT[r.slice(2)]; return [pageItem(itx.id), stageOfItem(itx) || 'outlines']; }
-  if (r === 'library' || r === 'tools') return [pageLibrary(), 'library'];
+  if (r === 'library' || r === 'tools') return [pageHome(), 'home'];
   if (r.startsWith('t-') && own(TL, r.slice(2))) return ['REDIRECT', TL[r.slice(2)]];
   if (r === 'glossary') return [pageGlossary(), 'glossary'];
   if (r === 'outlines' || r.startsWith('o-')){ const t = r.slice(2); if (t && D.outlines.some(o => o.id === t)) OUT_TAB = t; return [pageOutlines(), 'outlines']; }
@@ -1484,7 +1483,6 @@ function render(keepScroll){
   $main.innerHTML = html;
   if (r !== 'search' && !r.startsWith('q-')) document.getElementById('q').value = '';
   document.querySelectorAll('#nav a').forEach(a => { if (a.dataset.r === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  if (r === 'library') renderLib();
   if (r === 'glossary') renderGlossary();
   if (keepScroll){ restoreUI(ui); window.scrollTo(0, y); }
   else if (r !== CUR){
